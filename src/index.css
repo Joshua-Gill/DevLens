@@ -1,0 +1,59 @@
+@keyframes heading-enter {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(1.10);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.heading-enter {
+  animation: heading-enter 1.2s ease-in-out forwards;
+}
+@keyframes scroll-hint {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+.scroll-hint {
+  animation: scroll-hint 1.8s ease-in-out infinite;
+}
+
+@keyframes search-enter {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.search-enter {
+  animation: search-enter 0.8s ease-out 0.3s both;
+}
+@keyframes feature-enter {
+  from {
+    opacity: 0;
+    transform: translateY(35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.feature-enter {
+  animation: feature-enter 0.7s ease-out both;
+}
