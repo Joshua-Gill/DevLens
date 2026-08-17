@@ -3,8 +3,8 @@ import { ShieldCheck,Dot,Lock , Vote,Search, Database,ChartNoAxesColumnIncreasin
 const HowitWorks = () => {
   return (
     <>
-    <div id='how it works' className='flex flex-col justify-center items-center bg-[#080810] min-h-[calc(100vh-72)] '>
-     <h1 className='text-[#A78BFA] flex mt-5'> <Dot strokeWidth={8} className='m-0 p-0 '/>HOW IT WORKS</h1>
+    <section id='how it works' className='flex flex-col justify-center items-center bg-[#080810]  overflow-hidden '>
+     <h1 className='text-[#A78BFA] flex mt-30'> <Dot strokeWidth={8} className='m-0 p-0 '/>HOW IT WORKS</h1>
      <div className='text-center mt-4 '>
       <h1 className='text-white text-5xl font-normal '>See how DevLens works <br /> in <span className='text-[#7C3AED] mt-0'>4 simple steps.</span></h1>
      <p className='text-[#A1A1AA] mt-2 font-light'>DevLens analyzes public GitHub data and turns it into meaningful <br /> insights that help you understands any developer's skills,projects,and imapact</p>
@@ -54,7 +54,7 @@ const HowitWorks = () => {
           <p className='text-[#A1A1AA] flex'><Lock className='text-[#A78BFA]'/> No access to private repositories</p>
           <p className='text-[#A1A1AA] flex'>< Vote className='text-[#A78BFA]'/>Privacy focused</p>
         </div>
-    </div>
+    </section>
     </>
   )
 }

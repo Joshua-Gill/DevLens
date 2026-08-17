@@ -1,22 +1,30 @@
 import React from 'react'
-import Navbar from '../components/Navbar'
+import { useState } from 'react';
+import Navbar from '../pages/Navbar'
 import { ShieldCheck, Search, ChartNoAxesColumnIncreasing, Sparkles } from "lucide-react";
 import { FaGithub, FaLinkedin, FaReact, FaHeart, FaArrowUp } from "react-icons/fa";
 import '../index.css'
 import HowitWorks from './HowitWorks';
 import Features from './Features';
 import About from './About';
+import { useNavigate } from "react-router-dom";
+
 const Home = () => {
+  const navigate = useNavigate();
+   const [username, setUsername] = useState('');
    const scrollToTop = () => {
     window.scrollTo({
       top: 0,
       behavior: "smooth",
     });
   };
+
+
+
   return (
   <>
 
-  <Navbar/>
+  <Navbar scroll={scrollToTop}/>
   {/* Home */}
     <div className=" flex flex-col items-center justify-center  min-h-[calc(100vh-72px)] gap-8 bg-[#080810]
        bg-[radial-gradient(circle_at_0%_45%,rgba(124,58,237,0.18),transparent_35%),radial-gradient(circle_at_100%_45%,rgba(124,58,237,0.18),transparent_35%)]"> 
@@ -25,14 +33,14 @@ const Home = () => {
            <p className='text-[#A1A1AA]'>DevLens analyzes public GitHub data and turns it into meaningful <br /> insights about skills,projects,and impact.</p>
          </div>
     
-        <div className="w-fit rounded-2xl p-[1px]" style={{ background:"linear-gradient(120deg, rgba(100,116,139,0.25), rgba(124,58,237,0.75), rgba(100,116,139,0.2))",
+        <div className="w-fit rounded-2xl p-1" style={{ background:"linear-gradient(120deg, rgba(100,116,139,0.25), rgba(124,58,237,0.75), rgba(100,116,139,0.2))",
   }}
 >
    {/* This hides the gradient everywhere except the 1px edge */}
    <div className="rounded-2xl bg-[#080B14] p-6  ">
     <div className="flex gap-4 bg-[#11111B]/80 p-2 search-enter  ">
-      <input type="text" placeholder=" Enter your GitHub username" className="w-sm flex-1 rounded-sm border border-white/10 bg-transparent p-1 text-[#E5E7EB] outline-none placeholder:text-[#71717A] transition-all duration-300  placeholder:text-zinc-500  focus:border-violet-500 focus:ring-2  focus:ring-violet-500/20"/>
-    <button className="rounded-xl bg-[#7C3AED] px-6 py-2 font-medium text-white flex transition-all duration-300 hover:scale-[1.03]  hover:bg-violet-500  hover:shadow-lg hover:shadow-violet-500/25 active:scale-[0.97]">
+     <input onChange={(e)=>setUsername(e.target.value)} type="text" placeholder=" Enter your GitHub username" className="w-sm flex-1 rounded-sm border border-white/10 bg-transparent p-1 text-[#E5E7EB] outline-none  transition-all duration-300  placeholder:text-zinc-500  focus:border-violet-500 focus:ring-2  focus:ring-violet-500/20"/>
+    <button  onClick={() => navigate(`/analyze/${username}`)} className="rounded-xl bg-[#7C3AED] px-6 py-2 font-medium text-white flex transition-all duration-300 hover:scale-[1.03]  hover:bg-violet-500  hover:shadow-lg hover:shadow-violet-500/25 active:scale-[0.97]">
        <Sparkles size={15} className='mt-0.5 mr-0.5'/> Analyze
       </button>
     </div>
@@ -84,7 +92,7 @@ const Home = () => {
      </div>
 
         <p className='text-[#A1A1AA] mt-5'>Trusted by developers and recruiters worldwide</p>  
-        <button className='bg-[#0D0D17] p-2 text-[#A78BFA] border border-[#A78BFA] rounded-full px-3.5 scroll-hint   transition-all duration-300 hover:scale-110  hover:border-violet-500'>↓</button>
+        <a href='#how it works' className='bg-[#0D0D17] p-2 text-[#A78BFA] border border-[#A78BFA] rounded-full px-3.5 scroll-hint   transition-all duration-300 hover:scale-110  hover:border-violet-500'>↓</a>
   </div> 
     <HowitWorks/> 
     <Features/>

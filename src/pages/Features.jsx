@@ -4,8 +4,8 @@ import { ShieldCheck,Dot, CodeXml,Folder,ChartNoAxesColumnIncreasing,Zap,Clock3,
 const Features = () => {
   return (
     <>
-    <div id='features' className='flex flex-col justify-center items-center bg-[#080810] min-h-[calc(100vh-72)] '>
-   <h1 className='text-[#A78BFA] flex mt-5'> <Dot strokeWidth={8} className='m-0 p-0 '/>FEATURES</h1>
+    <section id='features' className='flex flex-col justify-center items-center bg-[#080810] min-h-[calc(100vh-72)] '>
+   <h1 className='text-[#A78BFA] flex mt-30'> <Dot strokeWidth={8} className='m-0 p-0 '/>FEATURES</h1>
    <div className='text-center mt-4 '>
       <h1 className='text-white text-5xl font-normal '>Powerful features to <br /> understand <span className='text-[#7C3AED] mt-0'>developers</span> better.</h1>
       <p className='text-[#A1A1AA] mt-2 font-light'>DevLens  goes beyond stats to provode deep,actionable insights <br /> backend by real evidence from public repositories.</p>
@@ -69,7 +69,7 @@ const Features = () => {
         </div>
         </div>
   </div>  
-    </div>
+    </section>
     </>
   )
 }
