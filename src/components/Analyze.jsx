@@ -1,555 +1,493 @@
-import React from 'react'
-import { useState }from 'react'
-import { useParams } from 'react-router-dom';
-import { useEffect } from 'react'
+import React, { useState, useEffect } from 'react';
+import { useParams, useLocation, Link } from 'react-router-dom';
 import DeveloperProfile from './DeveloperProfile';
-import { NavLink,Link } from 'react-router-dom';
-import { FaGithub, FaLinkedin, FaReact,FaArrowLeft,  } from "react-icons/fa";
-import { House,LayersPlus,SquareChartGantt,SquareActivity ,Brain,GitCompareArrows,MapPin,BookOpen,Users,Star, Sparkles, ArrowRight,FileCode,CalendarDays,Flame,ArrowDownToLine,ExternalLink,Sun,Dot,Code,GitBranchPlus ,Activity, Code2,ThumbsUp,ShieldCheck,Check,Lightbulb,Download,Share2,GitCompare,FileDown, } from 'lucide-react';
-import { CircularProgressbar,buildStyles } from "react-circular-progressbar";
+import { FaGithub } from "react-icons/fa";
+import { 
+  House, LayersPlus, SquareChartGantt, SquareActivity, Brain, GitCompareArrows, 
+  Star, Users, Code, Code2, FolderGit2, Activity, GitCommit, GitPullRequest, 
+  CircleDot, Clock, FileText, Lightbulb, Check, Sparkles, Lock 
+} from 'lucide-react';
 import "react-circular-progressbar/dist/styles.css";
 
-
 const Analyze = () => {
-const percentage = 75;
-    const { username } = useParams(); 
-    const [data,setData]=useState('');
-    const [stars,setStars]=useState('');
-    useEffect(() => {
-     handleAnalyze(username);
-     getStars(username);
-    }, [username])
+  const location = useLocation();
+  const [data, setData] = useState(location.state?.data || null);
+  const { username } = useParams(); 
+  const [stars, setStars] = useState(0);
+
+  useEffect(() => {
+    if (!data && username) {
+      const fetchUser = async () => {
+        try {
+          const res = await fetch(`https://api.github.com/users/${username}`);
+          if (!res.ok) return;
+          const obj = await res.json();
+          setData(obj);
+        } catch (err) {
+          console.error(err);
+        }
+      };
+      fetchUser();
+    }
+    if (username) getStars(username);
+  }, [username, data]);
     
-    
-    const handleAnalyze = async (username) => {
-     const response = await fetch(`https://api.github.com/users/${username}`);
-     const Objectdata = await response.json();
-             setData(Objectdata);
-             console.log(Objectdata);
-            return Objectdata;
-};
-const getStars=async(username)=>{
-     const res=await fetch(`https://api.github.com/users/${username}/repos`);
-     const repos=await res.json();
-     let totalStars=0;
-     for(const repo of repos ){
-          totalStars+=repo.stargazers_count;
-     }
-       setStars(totalStars);
-     return totalStars;
-}
-
-
-    return (
-   <>
-   <div className='flex bg-[#050814]'>
-    {/* sideBar */}
-    <aside className='w-[210px] shrink-0 min-h-screen bg-[#070912] border-r border-white/10'>
-
-  <div className='flex flex-col h-full px-4 py-6'>
-
-    {/* Logo */}
-    <Link
-      to='/'
-      className='flex items-center font-bold text-white text-[25px] px-2'
-    >
-      <FaGithub
-        size={25}
-        strokeWidth={4}
-        className='text-[#A78BFA] mr-2'
-      />
-
-      Dev
-      <span className='text-[#A78BFA] font-extrabold ml-1'>
-        Lens
-      </span>
-    </Link>
-
-
-    {/* Navigation */}
-    <nav className='flex flex-col mt-8 gap-2'>
-
-      <a
-        href='#Overview'
-        className='flex items-center gap-3 rounded-lg px-3 py-2.5 bg-[#30205B] text-white transition-all duration-300 hover:bg-[#3B276D] hover:translate-x-1'
-      >
-        <House size={18} className='text-[#A78BFA]' />
-        Overview
-      </a>
-
-      <a
-        href='#TechStack'
-        className='flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#A1A1AA] transition-all duration-300 hover:bg-[#0F0F1A] hover:text-white hover:translate-x-1'
-      >
-        <LayersPlus size={18} />
-        Tech Stack
-      </a>
-
-      <a
-        href='#TopProjects'
-        className='flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#A1A1AA] transition-all duration-300 hover:bg-[#0F0F1A] hover:text-white hover:translate-x-1'
-      >
-        <SquareChartGantt size={18} />
-        Top Projects
-      </a>
-
-      <a
-        href='#Activity'
-        className='flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#A1A1AA] transition-all duration-300 hover:bg-[#0F0F1A] hover:text-white hover:translate-x-1'
-      >
-        <SquareActivity size={18} />
-        Activity
-      </a>
-
-      <a
-        href='#Insights'
-        className='flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#A1A1AA] transition-all duration-300 hover:bg-[#0F0F1A] hover:text-white hover:translate-x-1'
-      >
-        <Brain size={18} />
-        Insights
-      </a>
-
-      <a
-        href='#Compare'
-        className='flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#A1A1AA] transition-all duration-300 hover:bg-[#0F0F1A] hover:text-white hover:translate-x-1'
-      >
-        <GitCompareArrows size={18} />
-        Compare
-      </a>
-
-    </nav>
-
-
-    {/* Pro Card */}
-    <div className='mt-auto'>
-
-      <div className='rounded-xl border border-[#31265A] bg-[#151126] p-4 transition-all duration-300 hover:border-[#7C3AED]/60 hover:shadow-[0_0_25px_rgba(124,58,237,0.12)]'>
-
-        <div className='flex items-center gap-2'>
-          <FaGithub className='text-[#A855F7]' size={17} />
-
-          <h3 className='text-white font-medium'>
-            DevLens Pro
-          </h3>
-        </div>
-
-        <p className='text-[#A1A1AA] text-xs leading-5 mt-3'>
-          Unlock advanced analytics and export insights.
-        </p>
-
-        <button className='w-full mt-4 rounded-lg bg-[#4C2A91] py-2 text-sm text-white transition-all duration-300 hover:bg-[#6336B5] hover:scale-[1.02] active:scale-[0.98]'>
-          Upgrade Now
-        </button>
-
-      </div>
-
-
-      {/* User */}
-      <div className='flex items-center gap-3 mt-6 px-2 py-2'>
-
-        <img
-          className='rounded-full w-9 h-9 object-cover border border-[#393454]'
-          src={data.avatar_url}
-          alt='User Avatar'
-        />
-
-        <div className='flex flex-col min-w-0'>
-          <h3 className='text-white text-sm truncate'>
-            {data.name}
-          </h3>
-
-          <p className='text-[#71717A] text-xs truncate'>
-            @{data.login}
-          </p>
-        </div>
-
-        <span className='ml-auto text-[#71717A]'>
-          ›
-        </span>
-
-      </div>
-
-    </div>
-
-  </div>
-
-</aside>
-     <main>
-<DeveloperProfile data={data} Stars={stars}/>
-    </main>
-    </div>
-{/* container */}
-
-<div id="analysis" className='bg-[#050814] p-8 flex flex-col  '>
-{/* main heading */}
-<div className='flex flex-col gap-2'>
-     <h1 className='text-white font-semibold text-2xl ' >Analysis</h1>
-     <p className='text-[#71717A]'>Quick insights to evaluate developer potential</p>
-</div>
-{/* review container */}
- <div className='bg-[#0D1220] border border-[#1F2937] flex  w-full  pl-4 justify-evenly py-8 relative rounded-lg mt-6 '>
-       <div className='flex gap-8 items-center'>
-           {/* overall rating  div */}
-          <div className='flex flex-col gap-2 text-center '>
-            <p className='text-white'>Overall Rating</p>
-          <div className="w-40 h-40">
-             <CircularProgressbar value={20} text="20%" styles={buildStyles({ pathColor: "#7c3aed",textColor: "#ffffff",trailColor: "#27272a",pathTransitionDuration: 0.8,})}/>
-          </div>
-         </div>
-               {/* developer review */}
-               <div className=''>
-                     <h1 className='text-[#7c3aed] m-2 font-semibold'>Good Developer</h1>
-               <p className='text-[#71717A] m-2'>Consistent performer with <br /> good technical skills and <br />active contributions.</p>
-                <button className='text-white flex items-center gap-2 m-2'><Dot className='text-[#7c3aed]  bg-[#7c3aed] rounded-full ' size={10}/> Above Average</button> 
-               </div>
-            </div>
-            <div className='flex justify-evenly gap-2 mt-6'>
-            <div className='flex flex-col gap-2 items-center px-10 border border-l-[#1F2937]  border-r-[#1F2937]  border-t-0 border-b-0'>
-              <Code className='text-[#8B5CF6]'/>
-             <h2 className='text-white flex gap-2'> {data.public_repos} </h2>
-             <p className='text-[#A1A1AA]'>Repositories</p>
-             <p className='text-white'>Good variety</p>
-            </div>
-              <div className='flex flex-col gap-2 items-center px-10 border  border-r-[#1F2937]  border-t-0 border-b-0'>
-              <Star className='text-amber-300'/>
-             <h2 className='text-white flex gap-2'> {stars} </h2>
-             <p className='text-[#A1A1AA]'>Total Stars</p>
-             <p className='text-white'>Strong Impact</p>
-            </div>
-              <div className='flex flex-col gap-2 items-center px-10 border   border-r-[#1F2937]  border-t-0 border-b-0'>
-              <GitBranchPlus  className='text-[#7c3aed]'/>
-             <h2 className='text-white flex gap-2'> </h2>
-             <p className='text-[#A1A1AA]'>Contributions</p>
-             <p className='text-white'>Active</p>
-            </div>
-             <div className='flex flex-col gap-2 items-center px-10 border   border-r-[#1F2937]  border-t-0 border-b-0'>
-              <Flame className='text-[#7c3aed]'/>
-             <h2 className='text-white flex gap-2'> </h2>
-             <p className='text-[#A1A1AA]'>Longest Streak</p>
-             <p className='text-white'>Very consistent</p>
-            </div>
-             <div className='flex flex-col gap-2 items-center px-10 border   border-t-0 border-b-0'>
-              <Users className='text-[#7c3aed]'/>
-             <h2 className='text-white flex gap-2'> </h2>
-             <p className='text-[#A1A1AA]'>Followers</p>
-             <p className='text-white text-sm'>Strong presence</p>
-            </div>
-            </div>  
-
-            
- </div>
-    
-
-    {/* Analysis boxes */}
-<div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-6">
-
-  {/* ================= ACTIVITY ================= */}
-  <div className="lg:col-span-5 rounded-xl border border-[#1F2937] bg-[#0D1220] p-5">
-
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <Activity size={18} className="text-[#A855F7]" />
-        <h2 className="font-semibold text-white">
-          Activity Overview
-        </h2>
-      </div>
-
-      <span className="text-xs text-[#71717A]">
-        Last 12 Months
-      </span>
-    </div>
-
-    {/* Stats */}
-    <div className="grid grid-cols-3 mt-7 divide-x divide-[#1F2937]">
-
-      <div className="text-center">
-        <Activity size={17} className="mx-auto text-[#A855F7]" />
-        <p className="text-2xl font-semibold text-white mt-2">
-          1,234
-        </p>
-        <p className="text-xs text-[#A1A1AA] mt-1">
-          Total Contributions
-        </p>
-      </div>
-
-      <div className="text-center">
-        <CalendarDays size={17} className="mx-auto text-[#A855F7]" />
-        <p className="text-2xl font-semibold text-white mt-2">
-          86
-        </p>
-        <p className="text-xs text-[#A1A1AA] mt-1">
-          Active Days
-        </p>
-      </div>
-
-      <div className="text-center">
-        <Flame size={17} className="mx-auto text-[#A855F7]" />
-        <p className="text-2xl font-semibold text-white mt-2">
-          42 days
-        </p>
-        <p className="text-xs text-[#A1A1AA] mt-1">
-          Longest Streak
-        </p>
-      </div>
-
-    </div>
-
-    {/* Fake contribution graph */}
-    <div className="mt-7">
-
-      <div className="flex justify-between text-[10px] text-[#71717A] mb-2">
-        <span>Nov</span>
-        <span>Dec</span>
-        <span>Jan</span>
-        <span>Feb</span>
-        <span>Mar</span>
-        <span>Apr</span>
-        <span>May</span>
-        <span>Jun</span>
-        <span>Jul</span>
-        <span>Aug</span>
-        <span>Sep</span>
-        <span>Oct</span>
-      </div>
-
-      <div className="grid grid-cols-12 gap-1">
-        {Array.from({ length: 72 }).map((_, index) => (
-          <div
-            key={index}
-            className={`h-2.5 rounded-[2px] ${
-              index % 7 === 0
-                ? "bg-[#A855F7]"
-                : index % 4 === 0
-                ? "bg-[#7C3AED]"
-                : index % 3 === 0
-                ? "bg-[#4C1D95]"
-                : "bg-[#181329]"
-            }`}
-          />
-        ))}
-      </div>
-
-      <div className="flex justify-end items-center gap-2 mt-3 text-[10px] text-[#71717A]">
-        Less
-        <span className="w-3 h-3 rounded-sm bg-[#181329]" />
-        <span className="w-3 h-3 rounded-sm bg-[#4C1D95]" />
-        <span className="w-3 h-3 rounded-sm bg-[#7C3AED]" />
-        <span className="w-3 h-3 rounded-sm bg-[#A855F7]" />
-        More
-      </div>
-
-    </div>
-  </div>
-
-
-  {/* ================= TOP LANGUAGES ================= */}
-  <div className="lg:col-span-3 rounded-xl border border-[#1F2937] bg-[#0D1220] p-5">
-
-    <div className="flex items-center gap-2">
-      <Code2 size={18} className="text-[#A855F7]" />
-      <h2 className="font-semibold text-white">
-        Top Languages
-      </h2>
-    </div>
-
-    <div className="space-y-4 mt-7">
-
-      {[
-        ["JavaScript", "42.3%", "w-[42%]"],
-        ["TypeScript", "23.7%", "w-[24%]"],
-        ["Python", "15.1%", "w-[15%]"],
-        ["Java", "8.6%", "w-[9%]"],
-        ["Other", "10.3%", "w-[10%]"],
-      ].map(([name, percentage, width]) => (
-
-        <div key={name}>
-
-          <div className="flex justify-between text-sm mb-2">
-            <span className="text-[#E5E7EB]">
-              {name}
-            </span>
-
-            <span className="text-[#A1A1AA]">
-              {percentage}
-            </span>
-          </div>
-
-          <div className="h-1.5 rounded-full bg-[#181D2C]">
-            <div
-              className={`h-full rounded-full bg-[#8B5CF6] ${width}`}
-            />
-          </div>
-
-        </div>
-
-      ))}
-
-    </div>
-
-    <div className="inline-block mt-5 rounded-lg bg-[#181329] px-3 py-2 text-xs text-[#A78BFA]">
-      Dominant: <span className="font-semibold">JavaScript</span>
-    </div>
-
-  </div>
-
-
-  {/* ================= STRENGTHS ================= */}
-  <div className="lg:col-span-4 rounded-xl border border-[#1F2937] bg-[#0D1220] p-5">
-
-    <div className="flex items-center gap-2">
-      <ThumbsUp size={18} className="text-[#A855F7]" />
-      <h2 className="font-semibold text-white">
-        Strengths
-      </h2>
-    </div>
-
-    <div className="space-y-5 mt-7">
-
-      {[
-        "Consistent contributions over the last year",
-        "Strong problem solving skills",
-        "Good repository quality & documentation",
-        "Active in open source",
-        "Diverse tech stack knowledge",
-      ].map((strength) => (
-
-        <div
-          key={strength}
-          className="flex items-start gap-3"
-        >
-          <div className="mt-0.5 rounded-full bg-[#8B5CF6] p-1">
-            <Check size={12} className="text-white" />
-          </div>
-
-          <p className="text-sm text-[#D4D4D8]">
-            {strength}
-          </p>
-        </div>
-
-      ))}
-
-    </div>
-  </div>
-
-
-  {/* ================= REPOSITORY QUALITY ================= */}
-  <div className="lg:col-span-5 rounded-xl border border-[#1F2937] bg-[#0D1220] p-5">
-
-    <div className="flex items-center gap-2">
-      <ShieldCheck size={18} className="text-[#A855F7]" />
-      <h2 className="font-semibold text-white">
-        Repository Quality
-      </h2>
-    </div>
-
-    <div className="flex items-center gap-7 mt-6">
-
-      {/* Grade */}
-      <div className="w-20 h-20 shrink-0">
-        <CircularProgressbar
-          value={85}
-          text="A-"
-          styles={buildStyles({
-            pathColor: "#8B5CF6",
-            trailColor: "#27272A",
-            textColor: "#A855F7",
-            textSize: "25px",
-            pathTransitionDuration: 0.8,
-          })}
-        />
-      </div>
-
-      {/* Checks */}
-      <div className="grid grid-cols-2 gap-x-8 gap-y-4">
-
-        {[
-          "Well maintained repositories",
-          "Active issue management",
-          "Good documentation",
-          "Clean commit history",
-          "Proper use of README",
-          "Multiple stars received",
-        ].map((item) => (
-
-          <div
-            key={item}
-            className="flex items-center gap-2"
+  const getStars = async (username) => {
+    try {
+      const res = await fetch(`https://api.github.com/users/${username}/repos`);
+      const repos = await res.json();
+      let totalStars = 0;
+      if (Array.isArray(repos)) {
+        for (const repo of repos) {
+          totalStars += repo.stargazers_count;
+        }
+      }
+      setStars(totalStars);
+      return totalStars;
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // Smooth scroll handler for Sidebar navigation links
+  const scrollToSection = (e, id) => {
+    e.preventDefault();
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  return (
+    <div className='flex h-screen bg-[#050814] overflow-hidden text-white scroll-smooth'>
+      
+      {/* =========================================================
+          1. FIXED SIDEBAR (Stays pinned on desktop)
+      ========================================================= */}
+      <aside className='w-full lg:w-[210px] shrink-0 h-full bg-[#070912] border-r border-white/10 hidden lg:flex flex-col justify-between p-4 z-20'>
+
+        <div className='flex flex-col h-full py-2'>
+
+          {/* Logo */}
+          <Link
+            to='/'
+            className='flex items-center font-bold text-white text-[25px] px-2 mb-6'
           >
-            <Check size={15} className="text-[#22C55E]" />
-            <span className="text-xs text-[#A1A1AA]">
-              {item}
+            <FaGithub
+              size={25}
+              strokeWidth={4}
+              className='text-[#A78BFA] mr-2 shrink-0'
+            />
+            Dev
+            <span className='text-[#A78BFA] font-extrabold ml-1'>
+              Lens
             </span>
+          </Link>
+
+          {/* Navigation Links */}
+          <nav className='flex flex-col gap-2'>
+            <a
+              href='#Overview'
+              onClick={(e) => scrollToSection(e, 'Overview')}
+              className='flex items-center gap-3 rounded-lg px-3 py-2.5 bg-[#30205B] text-white text-sm transition-all duration-300 hover:bg-[#3B276D]'
+            >
+              <House size={18} className='text-[#A78BFA]' />
+              Overview
+            </a>
+
+            <a
+              href='#TechStack'
+              onClick={(e) => scrollToSection(e, 'TechStack')}
+              className='flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#A1A1AA] text-sm transition-all duration-300 hover:bg-[#0F0F1A] hover:text-white'
+            >
+              <LayersPlus size={18} />
+              Tech Stack
+            </a>
+
+            <a
+              href='#TopProjects'
+              onClick={(e) => scrollToSection(e, 'TopProjects')}
+              className='flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#A1A1AA] text-sm transition-all duration-300 hover:bg-[#0F0F1A] hover:text-white'
+            >
+              <SquareChartGantt size={18} />
+              Top Projects
+            </a>
+
+            <a
+              href='#Activity'
+              onClick={(e) => scrollToSection(e, 'Activity')}
+              className='flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#A1A1AA] text-sm transition-all duration-300 hover:bg-[#0F0F1A] hover:text-white'
+            >
+              <SquareActivity size={18} />
+              Activity
+            </a>
+
+            <a
+              href='#Insights'
+              onClick={(e) => scrollToSection(e, 'Insights')}
+              className='flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#A1A1AA] text-sm transition-all duration-300 hover:bg-[#0F0F1A] hover:text-white'
+            >
+              <Brain size={18} />
+              Insights
+            </a>
+
+            <a
+              href='#Compare'
+              onClick={(e) => scrollToSection(e, 'Compare')}
+              className='flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#A1A1AA] text-sm transition-all duration-300 hover:bg-[#0F0F1A] hover:text-white'
+            >
+              <GitCompareArrows size={18} />
+              Compare
+            </a>
+          </nav>
+
+          {/* User Profile Info Footer */}
+          <div className='mt-auto pt-4 border-t border-white/5'>
+            <div className='flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-[#0F0F1A] transition-colors cursor-pointer'>
+              <img
+                className='rounded-full w-9 h-9 object-cover border border-[#393454] shrink-0'
+                src={data?.avatar_url}
+                alt='User Avatar'
+              />
+
+              <div className='flex flex-col min-w-0 grow'>
+                <h3 className='text-white text-sm font-medium truncate'>
+                  {data?.name || 'Developer'}
+                </h3>
+                <p className='text-[#71717A] text-xs truncate'>
+                  @{data?.login || 'user'}
+                </p>
+              </div>
+
+              <span className='ml-auto text-[#71717A] shrink-0'>
+                ›
+              </span>
+            </div>
           </div>
 
-        ))}
+        </div>
+      </aside>
+
+      {/* =========================================================
+          2. SCROLLABLE CONTENT VIEWPORT (Profile + Analysis)
+      ========================================================= */}
+      <div className='flex-1 h-full overflow-y-auto scroll-smooth'>
+        
+        {/* DEVELOPER PROFILE SECTION */}
+        <section id="Overview" className="scroll-mt-6">
+          <DeveloperProfile data={data} Stars={stars}/>
+        </section>
+
+        {/* MAIN ANALYSIS CONTAINER */}
+        <div id="analysis" className="min-h-screen bg-[#050814] p-8 flex flex-col scroll-mt-6">
+          
+          {/* PAGE HEADER */}
+          <div className="flex flex-col gap-2">
+            <h1 className="text-white font-semibold text-2xl">
+              Analysis
+            </h1>
+
+            <p className="text-[#71717A]">
+              GitHub activity insights based on public data
+            </p>
+          </div>
+
+          {/* DEVELOPER SNAPSHOT */}
+          <div id="TechStack" className="bg-[#0D1220] border border-[#1F2937] rounded-xl mt-6 p-6 scroll-mt-6">
+            <div className="flex flex-col xl:flex-row justify-between gap-8">
+
+              <div className="flex flex-col justify-center max-w-xl">
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="text-xs text-[#A78BFA] bg-[#181329] border border-[#312E81] px-3 py-1 rounded-full">
+                    Based on public GitHub data
+                  </span>
+                </div>
+
+                <h2 className="text-[#A855F7] font-semibold text-xl">
+                  Active Open Source Developer
+                </h2>
+
+                <p className="text-[#A1A1AA] mt-3 leading-6">
+                  Maintains public repositories across multiple technologies
+                  with a visible GitHub presence.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-0">
+                <div className="flex flex-col items-center justify-center px-7 py-3 border-r border-[#1F2937]">
+                  <Code className="text-[#8B5CF6]" size={22} />
+                  <h3 className="text-white text-xl font-semibold mt-3">
+                    {data?.public_repos ?? 0}
+                  </h3>
+                  <p className="text-[#A1A1AA] text-sm mt-1">Public Repositories</p>
+                </div>
+
+                <div className="flex flex-col items-center justify-center px-7 py-3 border-r border-[#1F2937]">
+                  <Star className="text-amber-300" size={22} />
+                  <h3 className="text-white text-xl font-semibold mt-3">
+                    {stars ?? 0}
+                  </h3>
+                  <p className="text-[#A1A1AA] text-sm mt-1">Total Stars</p>
+                </div>
+
+                <div className="flex flex-col items-center justify-center px-7 py-3 border-r border-[#1F2937]">
+                  <Users className="text-[#8B5CF6]" size={22} />
+                  <h3 className="text-white text-xl font-semibold mt-3">
+                    {data?.followers ?? 0}
+                  </h3>
+                  <p className="text-[#A1A1AA] text-sm mt-1">Followers</p>
+                </div>
+
+                <div className="flex flex-col items-center justify-center px-7 py-3">
+                  <Code2 className="text-[#8B5CF6]" size={22} />
+                  <h3 className="text-white text-xl font-semibold mt-3">—</h3>
+                  <p className="text-[#A1A1AA] text-sm mt-1">Languages</p>
+                  <span className="text-[10px] text-[#71717A] mt-1">Coming soon</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          {/* MAIN ANALYSIS GRID */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-6">
+
+            {/* REPOSITORY OVERVIEW (TOP PROJECTS TARGET) */}
+            <div id="TopProjects" className="lg:col-span-5 rounded-xl border border-[#1F2937] bg-[#0D1220] p-5 scroll-mt-6">
+              <div className="flex items-center gap-2">
+                <FolderGit2 size={18} className="text-[#A855F7]" />
+                <h2 className="font-semibold text-white">Repository Overview</h2>
+              </div>
+
+              <div className="grid grid-cols-2 mt-7 gap-4">
+                <div className="rounded-lg bg-[#090D18] border border-[#1F2937] p-4">
+                  <p className="text-xs text-[#71717A]">Public Repositories</p>
+                  <p className="text-2xl font-semibold text-white mt-2">{data?.public_repos ?? 0}</p>
+                </div>
+
+                <div className="rounded-lg bg-[#090D18] border border-[#1F2937] p-4">
+                  <p className="text-xs text-[#71717A]">Total Stars</p>
+                  <p className="text-2xl font-semibold text-white mt-2">{stars ?? 0}</p>
+                </div>
+
+                <div className="rounded-lg bg-[#090D18] border border-[#1F2937] p-4">
+                  <p className="text-xs text-[#71717A]">Total Forks</p>
+                  <p className="text-2xl font-semibold text-white mt-2">—</p>
+                  <p className="text-[10px] text-[#52525B] mt-1">Coming soon</p>
+                </div>
+
+                <div className="rounded-lg bg-[#090D18] border border-[#1F2937] p-4">
+                  <p className="text-xs text-[#71717A]">Recently Updated</p>
+                  <p className="text-2xl font-semibold text-white mt-2">—</p>
+                  <p className="text-[10px] text-[#52525B] mt-1">Coming soon</p>
+                </div>
+              </div>
+
+              <div className="mt-5 p-3 rounded-lg bg-[#181329]">
+                <p className="text-xs text-[#A78BFA]">
+                  Repository activity insights will expand as more GitHub data is analyzed.
+                </p>
+              </div>
+            </div>
+
+            {/* LANGUAGE DISTRIBUTION */}
+            <div className="lg:col-span-3 rounded-xl border border-[#1F2937] bg-[#0D1220] p-5">
+              <div className="flex items-center gap-2">
+                <Code2 size={18} className="text-[#A855F7]" />
+                <h2 className="font-semibold text-white">Language Distribution</h2>
+              </div>
+
+              <p className="text-xs text-[#71717A] mt-2">
+                Languages used across public repositories
+              </p>
+
+              <div className="space-y-5 mt-7">
+                <div>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="text-[#E5E7EB]">JavaScript</span>
+                    <span className="text-[#A1A1AA]">—</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[#181D2C]">
+                    <div className="h-full w-[65%] rounded-full bg-[#8B5CF6]" />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="text-[#E5E7EB]">TypeScript</span>
+                    <span className="text-[#A1A1AA]">—</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[#181D2C]">
+                    <div className="h-full w-[45%] rounded-full bg-[#8B5CF6]" />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="text-[#E5E7EB]">Python</span>
+                    <span className="text-[#A1A1AA]">—</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[#181D2C]">
+                    <div className="h-full w-[30%] rounded-full bg-[#8B5CF6]" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="inline-block mt-5 rounded-lg bg-[#181329] px-3 py-2 text-xs text-[#71717A]">
+                Language analysis <span className="text-[#A78BFA] ml-1">Coming soon</span>
+              </div>
+            </div>
+
+            {/* RECENT PUBLIC ACTIVITY */}
+            <div id="Activity" className="lg:col-span-4 rounded-xl border border-[#1F2937] bg-[#0D1220] p-5 scroll-mt-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Activity size={18} className="text-[#A855F7]" />
+                  <h2 className="font-semibold text-white">Recent Public Activity</h2>
+                </div>
+                <span className="text-xs text-[#71717A]">Public events</span>
+              </div>
+
+              <div className="space-y-5 mt-7">
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 shrink-0 rounded-full bg-[#181329] flex items-center justify-center">
+                    <GitCommit size={15} className="text-[#A855F7]" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-[#D4D4D8]">Public activity</p>
+                    <p className="text-xs text-[#71717A] mt-1">Recent GitHub events will appear here</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 shrink-0 rounded-full bg-[#181329] flex items-center justify-center">
+                    <GitPullRequest size={15} className="text-[#A855F7]" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-[#D4D4D8]">Pull request activity</p>
+                    <p className="text-xs text-[#71717A] mt-1">Coming soon</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 shrink-0 rounded-full bg-[#181329] flex items-center justify-center">
+                    <CircleDot size={15} className="text-[#A855F7]" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-[#D4D4D8]">Issue activity</p>
+                    <p className="text-xs text-[#71717A] mt-1">Coming soon</p>
+                  </div>
+                </div>
+              </div>
+
+              <button className="w-full mt-6 rounded-lg border border-[#1F2937] bg-[#181D2C] py-2.5 text-sm text-[#A1A1AA] hover:bg-[#24164F] hover:text-white transition">
+                View Activity
+              </button>
+            </div>
+
+            {/* REPOSITORY INSIGHTS */}
+            <div id="Insights" className="lg:col-span-5 rounded-xl border border-[#1F2937] bg-[#0D1220] p-5 scroll-mt-6">
+              <div className="flex items-center gap-2">
+                <FolderGit2 size={18} className="text-[#A855F7]" />
+                <h2 className="font-semibold text-white">Repository Insights</h2>
+              </div>
+
+              <div className="mt-6 space-y-4">
+                <div className="flex items-center justify-between border-b border-[#1F2937] pb-4">
+                  <div className="flex items-center gap-3">
+                    <Star size={17} className="text-amber-300" />
+                    <div>
+                      <p className="text-sm text-[#D4D4D8]">Most starred</p>
+                      <p className="text-xs text-[#71717A] mt-1">Repository with the most stars</p>
+                    </div>
+                  </div>
+                  <span className="text-xs text-[#A78BFA]">Coming soon</span>
+                </div>
+
+                <div className="flex items-center justify-between border-b border-[#1F2937] pb-4">
+                  <div className="flex items-center gap-3">
+                    <Clock size={17} className="text-[#A855F7]" />
+                    <div>
+                      <p className="text-sm text-[#D4D4D8]">Recently updated</p>
+                      <p className="text-xs text-[#71717A] mt-1">Latest repository activity</p>
+                    </div>
+                  </div>
+                  <span className="text-xs text-[#A78BFA]">Coming soon</span>
+                </div>
+              </div>
+
+              <button className="mt-6 rounded-lg bg-[#181D2C] border border-[#1F2937] px-4 py-2 text-sm text-[#D4D4D8] hover:bg-[#24164F] hover:text-white transition">
+                View Repositories
+              </button>
+            </div>
+
+            {/* DEVLENS TAKEAWAY */}
+            <div className="lg:col-span-4 rounded-xl border border-[#1F2937] bg-[#0D1220] p-5">
+              <div className="flex items-center gap-2">
+                <Lightbulb size={18} className="text-[#A855F7]" />
+                <h2 className="font-semibold text-white">DevLens Takeaway</h2>
+              </div>
+
+              <div className="space-y-4 mt-6">
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 w-5 h-5 rounded-full bg-[#8B5CF6] flex items-center justify-center shrink-0">
+                    <Check size={12} className="text-white" />
+                  </div>
+                  <p className="text-sm text-[#D4D4D8]">Maintains public repositories</p>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 w-5 h-5 rounded-full bg-[#8B5CF6] flex items-center justify-center shrink-0">
+                    <Check size={12} className="text-white" />
+                  </div>
+                  <p className="text-sm text-[#D4D4D8]">Has projects across multiple technologies</p>
+                </div>
+              </div>
+
+              <div className="mt-6 rounded-lg border border-[#2D2450] bg-[#181329] p-3">
+                <div className="flex items-start gap-2">
+                  <Sparkles size={15} className="text-[#A855F7] mt-0.5 shrink-0" />
+                  <p className="text-xs leading-5 text-[#A1A1AA]">
+                    Contribution calendar and streak analytics are planned for a future version.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* ADVANCED ANALYTICS (COMPARE TARGET) */}
+            <div id="Compare" className="lg:col-span-3 rounded-xl border border-[#1F2937] bg-[#0D1220] p-5 scroll-mt-6">
+              <div className="flex items-center gap-2">
+                <Lock size={17} className="text-[#A855F7]" />
+                <h2 className="font-semibold text-white">Advanced Analytics</h2>
+              </div>
+
+              <p className="text-xs text-[#71717A] mt-2">
+                More detailed analysis will be added in future versions.
+              </p>
+
+              <div className="flex flex-wrap gap-2 mt-6">
+                <span className="text-xs px-3 py-2 rounded-lg bg-[#181329] text-[#A78BFA]">Contributions</span>
+                <span className="text-xs px-3 py-2 rounded-lg bg-[#181329] text-[#A78BFA]">Longest Streak</span>
+                <span className="text-xs px-3 py-2 rounded-lg bg-[#181329] text-[#A78BFA]">Quality Score</span>
+                <span className="text-xs px-3 py-2 rounded-lg bg-[#181329] text-[#A78BFA]">Developer Comparison</span>
+              </div>
+
+              <div className="mt-6 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#8B5CF6]" />
+                <span className="text-xs text-[#71717A]">Features coming soon</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
 
       </div>
 
     </div>
-  </div>
+  );
+};
 
-
-  {/* ================= AI TAKEAWAY ================= */}
-  <div className="lg:col-span-4 rounded-xl border border-[#1F2937] bg-[#0D1220] p-5">
-
-    <div className="flex items-center gap-2">
-      <Lightbulb size={18} className="text-[#A855F7]" />
-      <h2 className="font-semibold text-white">
-        DevLens Takeaway
-      </h2>
-    </div>
-
-    <p className="text-sm leading-6 text-[#A1A1AA] mt-6">
-      Active and consistent developer with strong open-source
-      presence. Shows good technical skills and maintains
-      quality repositories.
-    </p>
-
-    <p className="text-sm leading-6 text-[#A1A1AA] mt-3">
-      Strong evidence of practical development experience
-      across multiple technologies.
-    </p>
-
-  </div>
-
-
-  {/* ================= QUICK ACTIONS ================= */}
-  <div className="lg:col-span-3 rounded-xl border border-[#1F2937] bg-[#0D1220] p-5">
-
-    <div className="flex items-center gap-2">
-      <Lightbulb size={18} className="text-[#A855F7]" />
-      <h2 className="font-semibold text-white">
-        Quick Actions
-      </h2>
-    </div>
-
-    <div className="flex flex-col gap-3 mt-6">
-
-      <button className="flex items-center gap-3 rounded-lg bg-[#181D2C] px-3 py-2.5 text-sm text-[#D4D4D8] transition hover:bg-[#24164F]">
-        <GitCompare size={16} />
-        Compare Developer
-      </button>
-
-      <button className="flex items-center gap-3 rounded-lg bg-[#181D2C] px-3 py-2.5 text-sm text-[#D4D4D8] transition hover:bg-[#24164F]">
-        <FileDown size={16} />
-        Download Report
-      </button>
-
-      <button className="flex items-center gap-3 rounded-lg bg-[#181D2C] px-3 py-2.5 text-sm text-[#D4D4D8] transition hover:bg-[#24164F]">
-        <Share2 size={16} />
-        Share Profile
-      </button>
-
-    </div>
-
-  </div>
-
-</div>
-</div>
-
-
-   </>
-  )
-}
-
-export default Analyze
+export default Analyze;  
+git add .
+git commit -m "Adding Responsivness"
+git push

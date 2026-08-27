@@ -10,15 +10,43 @@ import About from './About';
 import { useNavigate } from "react-router-dom";
 
 const Home = () => {
-  const navigate = useNavigate();
-   const [username, setUsername] = useState('');
+const navigate = useNavigate();
+const [status,setStatus]=useState('idle');  
+const [data,setData]=useState(null);
+  const [username, setUsername] = useState('');
    const scrollToTop = () => {
     window.scrollTo({
       top: 0,
       behavior: "smooth",
     });
   };
+const handleAnalyze = async () => {
+  if (!username.trim()) return;
+   if (!navigator.onLine) {
+    alert("Please connect to the internet.");
+    return;
+  }
 
+  setStatus("analyzing");
+   
+  try {
+    const response = await fetch(
+      `https://api.github.com/users/${username.trim()}`
+    );
+
+    if (!response.ok) {
+      throw new Error("GitHub user not found");
+    }
+
+    const Objectdata = await response.json();
+
+    setData(Objectdata);
+    setStatus("ready");
+  } catch (error) {
+    console.error(error);
+    setStatus("idle");
+  }
+};
 
 
   return (
@@ -27,24 +55,23 @@ const Home = () => {
   <Navbar scroll={scrollToTop}/>
   {/* Home */}
     <div className=" flex flex-col items-center justify-center  min-h-[calc(100vh-72px)] gap-8 bg-[#080810]
-       bg-[radial-gradient(circle_at_0%_45%,rgba(124,58,237,0.18),transparent_35%),radial-gradient(circle_at_100%_45%,rgba(124,58,237,0.18),transparent_35%)]"> 
-         <div className='text-center'>
-            <h1 className='text-[#F5F5F7] text-6xl font-medium heading-enter'>Understand any developer <br /> from their <span className='text-[#A78BFA]'>GitHub.</span></h1>
-           <p className='text-[#A1A1AA]'>DevLens analyzes public GitHub data and turns it into meaningful <br /> insights about skills,projects,and impact.</p>
+       bg-[radial-gradient(circle_at_0%_45%,rgba(124,58,237,0.18),transparent_35%),radial-gradient(circle_at_100%_45%,rgba(124,58,237,0.18),transparent_35%)] overflow-hidden p-2"> 
+         <div className='text-center gap-2'>
+            <h1 className='text-[#F5F5F7] text-4xl md:text-6xl font-medium heading-enter mt-10'>Understand any developer <br /> from their <span className='text-[#A78BFA]'>GitHub.</span></h1>
+           <p className='text-[#A1A1AA] text-sm md:text-xl'>DevLens analyzes public GitHub data and turns it into meaningful <br /> insights about skills,projects,and impact.</p>
          </div>
     
         <div className="w-fit rounded-2xl p-1" style={{ background:"linear-gradient(120deg, rgba(100,116,139,0.25), rgba(124,58,237,0.75), rgba(100,116,139,0.2))",
   }}
 >
    {/* This hides the gradient everywhere except the 1px edge */}
-   <div className="rounded-2xl bg-[#080B14] p-6  ">
-    <div className="flex gap-4 bg-[#11111B]/80 p-2 search-enter  ">
-     <input onChange={(e)=>setUsername(e.target.value)} type="text" placeholder=" Enter your GitHub username" className="w-sm flex-1 rounded-sm border border-white/10 bg-transparent p-1 text-[#E5E7EB] outline-none  transition-all duration-300  placeholder:text-zinc-500  focus:border-violet-500 focus:ring-2  focus:ring-violet-500/20"/>
-    <button  onClick={() => navigate(`/analyze/${username}`)} className="rounded-xl bg-[#7C3AED] px-6 py-2 font-medium text-white flex transition-all duration-300 hover:scale-[1.03]  hover:bg-violet-500  hover:shadow-lg hover:shadow-violet-500/25 active:scale-[0.97]">
-       <Sparkles size={15} className='mt-0.5 mr-0.5'/> Analyze
-      </button>
+   <div className="rounded-2xl bg-[#080B14]  p-4 sm:p-6  ">
+    <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 bg-[#11111B]/80 p-3 sm:p-2 search-enter ">
+     <input onChange={(e)=>setUsername(e.target.value)} type="text" placeholder=" Enter your GitHub username" className="w-full sm:w-sm flex-1 rounded-lg sm:rounded-sm border border-white/10 bg-transparent p-3 sm:p-1 text-[#E5E7EB] outline-none  transition-all duration-300  placeholder:text-zinc-500  focus:border-violet-500 focus:ring-2  focus:ring-violet-500/20 text-base sm:text-sm"/>
+    <button type="button" disabled={status=== 'Fetching Profile'} onClick={()=>{ console.log("status:", status); if(status==='idle'){handleAnalyze()} if (status === "ready"){navigate(`/analyze/${username}`, {state: { data },});}}} className=" w-full sm:w-auto justify-center rounded-xl  bg-[#7C3AED] px-6 py-3 sm:py-2 font-medium text-white flex transition-all duration-300 hover:scale-[1.03]  hover:bg-violet-500  hover:shadow-lg hover:shadow-violet-500/25 active:scale-[0.97]"><Sparkles size={15} className='mt-0.5 mr-0.5'/>{status === "idle" && "Analyze"}{status === "analyzing" && "Fetching Profile....."}{status === "ready" && "Analysis Ready →"}</button>
+   
     </div>
-  <div className="mt-5 flex items-center justify-center gap-6 text-sm text-[#71717A]">
+  <div className="mt-5 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm text-[#71717A]">
       <span className="flex">
         <span className="mt-0.5 text-[#7C3AED]">
           <ShieldCheck size={15} />
@@ -61,13 +88,14 @@ const Home = () => {
       </span>
 
     </div>
-
-  </div>
+    </div> 
+    
+      
 </div>
-     <div className='grid grid-cols-3 gap-3 mt-8'>
+     <div className='grid sm:grid-cols-2 md:grid-cols-3 gap-3 mt-8'>
 
       <div className='flex bg-[#0D0D17] border border-white/10  w-full p-8 rounded-2xl gap-2 feature-enter [animation-delay:0.45s]'>
-        <div className=' rounded-2xl  px-5  pt-5 text-[#A78BFA] border border-white/10 '>  <Search/> </div>
+        <div className='h-12 w-16 flex items-center justify-center rounded-2xl  text-[#A78BFA] border border-white/10  '>  <Search /> </div>
        <div >
         <h1 className='text-white'>Deep Analysis</h1>
         <p className='text-[#A1A1AA]'>We go beyond stats and analyze <br />projects,code,activity and more.</p>
@@ -75,15 +103,15 @@ const Home = () => {
       </div>
 
        <div className='flex bg-[#0D0D17] border border-white/10  w-full p-8 rounded-2xl gap-2 feature-enter [animation-delay:0.6s]'>
-        <div className=' rounded-2xl  px-5 pt-5 bg-[#355E3B] text-[#C0EC83]'>  <ShieldCheck/> </div>
+        <div className=' h-12 w-16 flex items-center justify-center rounded-2xl  bg-[#355E3B] text-[#C0EC83] '>  <ShieldCheck/> </div>
        <div >
         <h1 className='text-white'>Evidence Based</h1>
         <p className='text-[#A1A1AA]'>Every insight is backend by real <br />evidence from public repositories.</p>
         </div>
       </div>
 
-       <div className='flex bg-[#0D0D17] border border-white/10  w-full p-8 rounded-2xl gap-2 feature-enter [animation-delay:0.75s]'>
-        <div className='bg-[#081B2C] text-[#3c9be0] rounded-2xl  px-5  pt-5'>  <ChartNoAxesColumnIncreasing/> </div>
+       <div className=' flex  bg-[#0D0D17] border border-white/10  w-full p-8 rounded-2xl gap-2 feature-enter [animation-delay:0.75s]'>
+        <div className='h-12 w-16 flex items-center justify-center bg-[#081B2C] text-[#3c9be0] rounded-2xl '>  <ChartNoAxesColumnIncreasing/> </div>
        <div >
         <h1 className='text-white'>Clear Insights</h1>
         <p className='text-[#A1A1AA]'>Get a clear piture of skills, <br />strengths,and areas to grow.</p>

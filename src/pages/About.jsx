@@ -65,7 +65,6 @@ const About = () => {
         {/* Small label */}
         <div className="mb-5 flex items-center justify-center gap-2">
           <span className="h-2 w-2 rounded-full bg-purple-500 shadow-[0_0_12px_#a855f7]" />
-
           <span className="text-sm font-medium uppercase tracking-[0.2em] text-purple-400">
             About DevLens
           </span>
