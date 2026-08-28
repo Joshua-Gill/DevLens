@@ -488,6 +488,3 @@ const Analyze = () => {
 };
 
 export default Analyze;  
-git add .
-git commit -m "Adding Responsivness"
-git push

@@ -7,7 +7,7 @@ const Features = () => {
     <section id='features' className='flex flex-col justify-center items-center bg-[#080810]  min-h-[calc(100vh-72)] overflow-hidden'>
    <h1 className='text-[#A78BFA] flex mt-30'> <Dot strokeWidth={8} className='m-0 p-0 '/>FEATURES</h1>
    <div className='text-center mt-4  '>
-      <h1 className='text-white text-3xl sm:text-5xl font-normal  '>Powerful features to <br /> understand <span className='text-[#7C3AED] mt-0'>developers</span> better.</h1>
+      <h1 className='text-white text-3xl sm:text-5xl font-semibold  '>Powerful features to <br /> understand <span className='text-[#7C3AED] mt-0'>developers</span> better.</h1>
       <p className='text-[#A1A1AA] mt-2 font-light m-6'>DevLens  goes beyond stats to provode deep,actionable insights <br /> backend by real evidence from public repositories.</p>
     </div>
     {/* main feature div */}
